@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SpiniTech | Home & Commercial Automation</title>
+  <title>SpiniTech | Automation Innovation</title>
   <meta name="description" content="SpiniTech delivers intelligent home and commercial automation. Introducing the AE MultiSensor — motion, temperature, humidity, light, and presence in one device.">
   <meta name="theme-color" content="#f4f2ee">
+  <link rel="icon" type="image/jpeg" href="images/favicon.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -44,15 +45,7 @@
       justify-content: space-between;
       padding: 0 1.5rem;
     }
-    .logo-mark {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-weight: 500;
-      font-size: 1.25rem;
-      letter-spacing: -0.02em;
-    }
-    .logo-mark svg { width: 1.75rem; height: 1.75rem; }
+    .logo-img { height: 2.25rem; width: auto; }
     nav { display: flex; gap: 2rem; align-items: center; }
     nav a { font-size: 0.875rem; font-weight: 500; color: var(--muted); transition: color 0.15s; }
     nav a:hover { color: var(--foreground); }
@@ -63,19 +56,15 @@
       max-width: 48rem;
       margin: 0 auto;
     }
-    .hero .logo-mark { justify-content: center; margin-bottom: 1rem; font-size: 1.5rem; }
-    .hero .logo-mark svg { width: 2.25rem; height: 2.25rem; }
+    .hero img { max-width: 16rem; height: auto; margin-bottom: 1rem; }
     .hero p { font-weight: 300; font-size: 1.125rem; letter-spacing: -0.01em; }
     .products {
-      max-width: 72rem;
+      max-width: 48rem;
       margin: 0 auto;
       padding: 0 1.5rem 4rem;
       display: grid;
       gap: 2.5rem;
       grid-template-columns: 1fr;
-    }
-    @media (min-width: 768px) {
-      .products { grid-template-columns: repeat(3, 1fr); gap: 3rem; }
     }
     .product-card { display: block; }
     .product-card figure {
@@ -97,18 +86,6 @@
     .product-meta h3 { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; }
     .price { font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
     .desc { margin-top: 0.25rem; font-size: 0.875rem; color: var(--muted); }
-    .features {
-      max-width: 72rem;
-      margin: 0 auto;
-      padding: 2rem 1.5rem 4rem;
-    }
-    .features h2 { font-size: 1.5rem; font-weight: 500; margin-bottom: 1.5rem; text-align: center; }
-    .feature-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
-    @media (min-width: 640px) { .feature-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .feature-grid { grid-template-columns: repeat(3, 1fr); } }
-    .feature { background: var(--card); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border); }
-    .feature h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.5rem; }
-    .feature p { font-size: 0.875rem; color: var(--muted); }
     footer {
       background: var(--foreground);
       color: var(--primary-foreground);
@@ -124,8 +101,7 @@
     @media (min-width: 640px) {
       .footer-inner { flex-direction: row; justify-content: space-between; align-items: flex-end; }
     }
-    .footer-logo { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; font-size: 1.25rem; }
-    .footer-logo svg { width: 1.75rem; height: 1.75rem; color: var(--primary-foreground); }
+    .footer-logo { height: 2.25rem; width: auto; filter: brightness(0) invert(1); }
     .footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.875rem; color: rgba(244,242,238,0.7); }
     .footer-links a:hover { color: var(--primary-foreground); }
     .footer-copy { font-size: 0.875rem; color: rgba(244,242,238,0.7); }
@@ -137,29 +113,19 @@
   <a href="#main" class="skip">Skip to content</a>
   <header>
     <div class="header-inner">
-      <a href="/" aria-label="SpiniTech home" class="logo-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 4h6v6H4z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6H4z"/><circle cx="17" cy="17" r="2.5"/>
-        </svg>
-        SpiniTech
+      <a href="/" aria-label="SpiniTech home">
+        <img src="images/logo.jpg" alt="SpiniTech" class="logo-img">
       </a>
       <nav aria-label="Primary">
         <a href="#product">AE MultiSensor</a>
-        <a href="#features">Features</a>
-        <a href="#about">About</a>
-        <a href="#contact">Contact</a>
+        <a href="mailto:hello@spinitech.com">Contact</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
     <section class="hero">
-      <div class="logo-mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 4h6v6H4z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6H4z"/><circle cx="17" cy="17" r="2.5"/>
-        </svg>
-        SpiniTech
-      </div>
+      <img src="images/logo.jpg" alt="SpiniTech">
       <p>intelligent automation without the complexity</p>
     </section>
 
@@ -178,85 +144,15 @@
         </div>
         <p class="desc">Motion, temperature, humidity, light, and presence.</p>
       </a>
-      <div class="product-card" style="opacity: 0.7;">
-        <figure>
-          <svg class="sensor-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M12 5v2"/><path d="M12 17v2"/><path d="M5 12h2"/><path d="M17 12h2"/>
-            <circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/>
-          </svg>
-        </figure>
-        <div class="product-meta">
-          <h3>More products</h3>
-          <p class="price">Soon</p>
-        </div>
-        <p class="desc">Additional automation solutions in development.</p>
-      </div>
-      <div class="product-card" style="opacity: 0.5;">
-        <figure>
-          <svg class="sensor-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M12 5v2"/><path d="M12 17v2"/><path d="M5 12h2"/><path d="M17 12h2"/>
-            <circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/>
-          </svg>
-        </figure>
-        <div class="product-meta">
-          <h3>Coming soon</h3>
-          <p class="price"></p>
-        </div>
-        <p class="desc">More tools for intelligent automation.</p>
-      </div>
-    </section>
-
-    <section id="features" class="features">
-      <h2>One sensor. Full awareness.</h2>
-      <div class="feature-grid">
-        <div class="feature">
-          <h3>Motion & Presence</h3>
-          <p>Reliable detection for lighting, climate, and occupancy-based automation in homes and commercial spaces.</p>
-        </div>
-        <div class="feature">
-          <h3>Temperature</h3>
-          <p>Accurate readings to drive HVAC, shading, and adaptive comfort systems.</p>
-        </div>
-        <div class="feature">
-          <h3>Humidity</h3>
-          <p>Monitor and respond to moisture levels for better air quality and building health.</p>
-        </div>
-        <div class="feature">
-          <h3>Light</h3>
-          <p>Lux sensing for circadian lighting, daylight harvesting, and energy-efficient scenes.</p>
-        </div>
-        <div class="feature">
-          <h3>Home & Commercial</h3>
-          <p>Built for residential projects and larger commercial automation deployments.</p>
-        </div>
-        <div class="feature">
-          <h3>Automation Engine ready</h3>
-          <p>Designed to integrate cleanly with modern control systems and custom automation.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="about" style="max-width: 48rem; margin: 0 auto; padding: 0 1.5rem 4rem; text-align: center;">
-      <h2 style="font-size: 1.5rem; font-weight: 500; margin-bottom: 1rem;">About SpiniTech</h2>
-      <p style="color: var(--muted); font-size: 1rem;">SpiniTech builds practical, reliable automation products and solutions for homes and commercial spaces. We focus on sensors and tools that make control systems smarter without adding unnecessary complexity.</p>
     </section>
   </main>
 
-  <footer id="contact">
+  <footer>
     <div class="footer-inner">
-      <div class="footer-logo">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 4h6v6H4z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6H4z"/><circle cx="17" cy="17" r="2.5"/>
-        </svg>
-        SpiniTech
-      </div>
+      <img src="images/logo.jpg" alt="SpiniTech" class="footer-logo">
       <div>
         <nav class="footer-links" aria-label="Footer">
           <a href="#product">AE MultiSensor</a>
-          <a href="#features">Features</a>
-          <a href="#about">About</a>
           <a href="mailto:hello@spinitech.com">Contact</a>
         </nav>
         <p class="footer-copy" style="margin-top: 1rem;">Knoxville, Tennessee</p>
