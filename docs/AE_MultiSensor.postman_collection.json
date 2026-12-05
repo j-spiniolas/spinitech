@@ -1,0 +1,311 @@
+{
+	"info": {
+		"_postman_id": "ae-multisensor-http-api",
+		"name": "AE MultiSensor HTTP API",
+		"description": "HTTP endpoints for AE MultiSensor.\n\nSet collection variable `baseUrl` to the device address, e.g. `http://192.168.1.50` or `http://ae-ms-aabbcc.local`.\n\nDestructive requests (factory reset, reboot, learn reset, lux reset) are marked; use with care.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://ae-ms-000000.local"
+		},
+		{
+			"key": "mqttBroker",
+			"value": "192.168.1.10:1883"
+		},
+		{
+			"key": "mqttUser",
+			"value": ""
+		},
+		{
+			"key": "mqttPass",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Info & State",
+			"item": [
+				{
+					"name": "Get Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/info",
+						"description": "Device identity, network, firmware"
+					},
+					"response": []
+				},
+				{
+					"name": "Get State",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/state",
+						"description": "Live sensor state JSON"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Config",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/config",
+						"description": "Current configuration JSON"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Config",
+			"item": [
+				{
+					"name": "Update Identity",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"device_name\": \"AE MultiSensor\",\n  \"room_name\": \"Living Room\",\n  \"units\": \"imperial\"\n}"
+						},
+						"url": "{{baseUrl}}/api/config",
+						"description": "Update device name, room name, and units"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Presence Filter",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"presence_on_ms\": 400,\n  \"presence_off_ms\": 20000,\n  \"presence_max_cm\": 450,\n  \"presence_min_energy\": 15,\n  \"motion_on_ms\": 200,\n  \"motion_off_ms\": 1500\n}"
+						},
+						"url": "{{baseUrl}}/api/config",
+						"description": "Update advanced presence / motion filter timings"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Wi-Fi",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"wifi_enabled\": true,\n  \"wifi_ssid\": \"YourNetwork\",\n  \"wifi_pass\": \"YourPassword\"\n}"
+						},
+						"url": "{{baseUrl}}/api/config",
+						"description": "Enable Wi-Fi and set SSID / password"
+					},
+					"response": []
+				},
+				{
+					"name": "Disable Wi-Fi",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"wifi_enabled\": false\n}"
+						},
+						"url": "{{baseUrl}}/api/config",
+						"description": "Disable Wi-Fi while keeping stored SSID / password"
+					},
+					"response": []
+				},
+				{
+					"name": "Update MQTT",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mqtt_enabled\": true,\n  \"mqtt_host\": \"192.168.1.10\",\n  \"mqtt_port\": 1883,\n  \"mqtt_user\": \"\",\n  \"mqtt_pass\": \"\",\n  \"mqtt_ha_discovery\": true\n}"
+						},
+						"url": "{{baseUrl}}/api/config",
+						"description": "Enable MQTT and set broker details via JSON config"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "MQTT Setup",
+			"item": [
+				{
+					"name": "MQTT Setup Enable",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/mqtt/setup?enable=1&server={{mqttBroker}}&user={{mqttUser}}&pass={{mqttPass}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "mqtt", "setup"],
+							"query": [
+								{ "key": "enable", "value": "1" },
+								{ "key": "server", "value": "{{mqttBroker}}" },
+								{ "key": "user", "value": "{{mqttUser}}" },
+								{ "key": "pass", "value": "{{mqttPass}}" }
+							]
+						},
+						"description": "Push MQTT broker settings via query string"
+					},
+					"response": []
+				},
+				{
+					"name": "MQTT Setup Disable",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/mqtt/setup?enable=0",
+							"host": ["{{baseUrl}}"],
+							"path": ["api", "mqtt", "setup"],
+							"query": [
+								{ "key": "enable", "value": "0" }
+							]
+						},
+						"description": "Disable MQTT via setup endpoint"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Lux",
+			"item": [
+				{
+					"name": "Reset Lux Range",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/api/lux/reset",
+						"description": "Clear learned lux min/max and relearn"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Presence Learn",
+			"item": [
+				{
+					"name": "Learn Point",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/api/presence/learn/point",
+						"description": "Capture the current 2D target as a room-boundary vertex; closed after 3 points"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Learn Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{baseUrl}}/api/presence/learn/status",
+						"description": "Learn session status and learned summary"
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel Learn",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/api/presence/learn/cancel",
+						"description": "Cancel an active learn session"
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Presence Area",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/api/presence/learn/reset",
+						"description": "Restore default gate sensitivity profile and open max range"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "System",
+			"item": [
+				{
+					"name": "Reboot",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/api/reboot",
+						"description": "Reboot the device"
+					},
+					"response": []
+				},
+				{
+					"name": "Factory Reset",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": "{{baseUrl}}/api/factory",
+						"description": "WARNING: Erases settings and reboots"
+					},
+					"response": []
+				},
+				{
+					"name": "OTA Upload",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "firmware",
+									"type": "file",
+									"src": [],
+									"description": "Select a firmware .bin file"
+								}
+							]
+						},
+						"url": "{{baseUrl}}/update",
+						"description": "OTA firmware upload (multipart form field name: firmware)"
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

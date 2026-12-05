@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>AE MultiSensor API</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    span.underline{text-decoration: underline;}
+    div.column{display: inline-block; vertical-align: top; width: 50%;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    ul.task-list{list-style: none;}
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown.min.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">AE MultiSensor API</h1>
+</header>
+<h1 id="ae-multisensor-api">AE MultiSensor API</h1>
+<p>HTTP, mDNS, and MQTT interface for third-party integrators. Firmware
+behavior is the source of truth.</p>
+<h2 id="identity">Identity</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>manufacturer</td>
+<td><code>SpiniTech</code> (fixed)</td>
+</tr>
+<tr class="even">
+<td>model</td>
+<td><code>AE MultiSensor</code> (fixed)</td>
+</tr>
+<tr class="odd">
+<td>unique_id</td>
+<td>MAC-derived, stable: <code>ae-ms</code> plus 12 hex digits</td>
+</tr>
+<tr class="even">
+<td>device_name</td>
+<td>Set in the web UI</td>
+</tr>
+<tr class="odd">
+<td>room_name</td>
+<td>Set in the web UI (required for normal use)</td>
+</tr>
+<tr class="even">
+<td>units</td>
+<td><code>imperial</code> (default) or <code>metric</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="discovery-mdns">Discovery (mDNS)</h2>
+<ul>
+<li>Hostname: <code>ae-ms-{last6mac}.local</code></li>
+<li>Services: <code>_ae-ms._tcp</code> and <code>_http._tcp</code> on
+port <strong>80</strong></li>
+<li>TXT records: <code>mf</code>, <code>md</code>, <code>id</code>,
+<code>name</code>, <code>room</code>, <code>fw</code></li>
+</ul>
+<h2 id="http">HTTP</h2>
+<p>Base URL: <code>http://&lt;device-ip&gt;/</code>,
+<code>http://ae-ms-{last6mac}.local/</code>, or over the setup access
+point <code>http://192.168.3.1/</code></p>
+<ul>
+<li>Single connection: Ethernet is preferred. The stored Wi-Fi network
+is only joined when Ethernet has no address (after a 10 second boot
+grace) and is dropped again when Ethernet returns.
+<code>GET /api/info</code> reports <code>wifi</code> as
+<code>standby</code> while a stored network is kept in reserve behind
+Ethernet</li>
+<li>Setup access point: when Wi-Fi is enabled but neither Ethernet nor
+Wi-Fi has a network, the device broadcasts an open setup access point
+named <code>SpiniTech ae-ms-{last6mac}</code>. Join it and the setup
+page usually opens on its own, otherwise open
+<code>http://192.168.3.1/</code>. While the access point is up, DNS
+answers every name with <code>192.168.3.1</code> and unknown paths
+return a redirect to <code>http://192.168.3.1/</code>. Once the device
+joins the configured network the access point shuts down and the device
+is reachable at <code>http://ae-ms-{last6mac}.local/</code> or its
+assigned IP address. <code>GET /api/info</code> reports
+<code>ap_ssid</code> while the access point is up</li>
+</ul>
+<p>A Postman collection for these endpoints is in <a
+href="AE_MultiSensor.postman_collection.json">AE_MultiSensor.postman_collection.json</a>.
+Import it and set the <code>baseUrl</code> collection variable to the
+device address.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Path</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>GET</code></td>
+<td><code>/api/info</code></td>
+<td>Device identity, network, firmware, <code>room_context</code>
+(<code>fan</code>, <code>sleep</code>, <code>vacation</code>)</td>
+</tr>
+<tr class="even">
+<td><code>POST</code></td>
+<td><code>/api/room_context</code></td>
+<td>Apply room context JSON (<code>fan_on</code>,
+<code>sleep_mode</code>, <code>vacation_mode</code> as <code>0</code> or
+<code>1</code>). Forces fan thresholds when <code>fan_on</code> is
+<code>1</code>. Samples quiet occupied energy for Occupied-profile
+tweaks while <code>sleep_mode</code> is <code>1</code> and occupied.
+Samples empty-room energy for Empty-profile tweaks while
+<code>vacation_mode</code> is <code>1</code> and unoccupied</td>
+</tr>
+<tr class="odd">
+<td><code>GET</code></td>
+<td><code>/api/state</code></td>
+<td>Live sensor state JSON</td>
+</tr>
+<tr class="even">
+<td><code>GET</code></td>
+<td><code>/api/radar</code></td>
+<td>Raw radar data for tuning: <code>link</code>, <code>hit</code>,
+<code>hit_src</code> (bit 1 moving hit, bit 2 stationary hit, bit 8 2D
+target hit), <code>hit_stats</code> (fused-tick counters since boot,
+<code>uptime_s</code> in seconds and <code>ticks</code> in 100 ms units:
+<code>both</code> both sensors firing, <code>ld1_only</code> 1D firing
+without an in-bounds 2D target, <code>ld2_only</code> in-bounds 2D
+without 1D, <code>hold</code> fused hit sustained by the 1D alone,
+<code>veto</code> 1D hits suppressed by an excluded 2D target at
+matching range, <code>fallback</code> fused hits from the 1D persist
+alone), <code>engineering</code>, <code>moving_cm</code>,
+<code>moving_energy</code>, <code>stationary_cm</code>,
+<code>stationary_energy</code>, <code>min_energy</code>,
+<code>max_cm</code>, <code>ld2450_link</code>, <code>ld2450_rx</code>
+(UART bytes received from the 2D radar), <code>ld2450_targets</code> (up
+to 3 targets, <code>x_cm</code>, <code>y_cm</code>, <code>dist_cm</code>
+from the 2D radar, empty until a frame is received; learned empty-room
+and fan 2D clutter are omitted), <code>ld2450_boundary</code>,
+<code>ld2450_zones</code>, <code>learn_mode</code> (<code>idle</code>,
+<code>empty</code>, <code>empty_fan</code>, or <code>occupied</code>),
+<code>learn_phase</code> (<code>idle</code>, <code>settle</code>, or
+<code>sample</code>), <code>learn_seconds_left</code>,
+<code>fan_active</code> (<code>0</code> or <code>1</code>),
+<code>overlap_gates</code> (gate indices where learned fan floor
+overlaps learned occupied floor), <code>max_gate</code>, and per gate (0
+to 8, 75 cm each) arrays <code>move_energy</code>,
+<code>still_energy</code>, <code>move_threshold</code>,
+<code>still_threshold</code> (active thresholds, switching to learned
+fan thresholds while <code>fan_active</code> is <code>1</code>). HTTP
+only, shown in the web UI after pressing and holding Status or Settings
+for 5 seconds</td>
+</tr>
+<tr class="odd">
+<td><code>GET</code></td>
+<td><code>/api/config</code></td>
+<td>Current configuration JSON</td>
+</tr>
+<tr class="even">
+<td><code>POST</code></td>
+<td><code>/api/config</code></td>
+<td>Update configuration (JSON body)</td>
+</tr>
+<tr class="odd">
+<td><code>GET</code></td>
+<td><code>/api/mqtt/setup</code></td>
+<td>Push MQTT broker settings via query string</td>
+</tr>
+<tr class="even">
+<td><code>POST</code></td>
+<td><code>/api/reboot</code></td>
+<td>Reboot the device</td>
+</tr>
+<tr class="odd">
+<td><code>POST</code></td>
+<td><code>/api/factory</code></td>
+<td>Factory reset settings, then reboot</td>
+</tr>
+<tr class="even">
+<td><code>POST</code></td>
+<td><code>/api/lux/reset</code></td>
+<td>Clear learned lux min/max and relearn</td>
+</tr>
+<tr class="odd">
+<td><code>POST</code></td>
+<td><code>/api/presence/learn/point</code></td>
+<td>Capture the current 2D target as a room-boundary vertex; after 3
+points the outline is saved closed</td>
+</tr>
+<tr class="even">
+<td><code>POST</code></td>
+<td><code>/api/presence/learn/empty/start</code></td>
+<td>Start 15-minute Room Empty learn (15 s settle delay, then per-gate
+noise histograms and persistent 2D clutter saved to NVS; may be finished
+early via <code>/api/presence/learn/finish</code>). Does not clear
+<code>ld2450_boundary</code>, <code>ld2450_zones</code>, or other
+learned profiles</td>
+</tr>
+<tr class="odd">
+<td><code>POST</code></td>
+<td><code>/api/presence/learn/fan/start</code></td>
+<td>Start 15-minute Room Empty + Fan learn (15 s settle delay, then
+per-gate fan noise histograms and 2D fan clutter saved to NVS; enables
+automatic fan-on threshold switching)</td>
+</tr>
+<tr class="even">
+<td><code>POST</code></td>
+<td><code>/api/presence/learn/occupied/start</code></td>
+<td>Start 15-minute Room Occupied learn (no settle delay; learns
+per-gate quiet occupied stationary floor and 2D-dropout hold window; fan
+off gives the cleanest baseline if the room has a ceiling fan)</td>
+</tr>
+<tr class="odd">
+<td><code>POST</code></td>
+<td><code>/api/presence/learn/finish</code></td>
+<td>Finish the active timed learn early and apply/save its captured
+profile (returns <code>409</code> with <code>error: "too_short"</code>
+if fewer than 5 s of samples were captured)</td>
+</tr>
+<tr class="even">
+<td><code>GET</code></td>
+<td><code>/api/presence/learn/status</code></td>
+<td>Learn session status, learned profile flags, and fan/occupied
+overlap gates</td>
+</tr>
+<tr class="odd">
+<td><code>POST</code></td>
+<td><code>/api/presence/learn/cancel</code></td>
+<td>Cancel an active learn session without saving</td>
+</tr>
+<tr class="even">
+<td><code>POST</code></td>
+<td><code>/api/presence/learn/reset</code></td>
+<td>Reset presence area, learned profiles, clutter, and clear
+<code>ld2450_zones</code> and <code>ld2450_boundary</code></td>
+</tr>
+<tr class="odd">
+<td><code>POST</code></td>
+<td><code>/update</code></td>
+<td>OTA firmware upload (multipart <code>.bin</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="post-apiconfig"><code>POST /api/config</code></h3>
+<p>Passwords are write-only: <code>wifi_pass</code> and
+<code>mqtt_pass</code> are accepted on <code>POST</code> but never
+returned. <code>GET /api/config</code> returns
+<code>mqtt_pass_set</code> (<code>true</code> when a stored MQTT
+password exists) so clients can show a placeholder. Omitting a password
+keeps the stored value.</p>
+<p>JSON body may include any subset of config fields. Notable flags:</p>
+<ul>
+<li><code>wifi_enabled</code> (bool) — when false, stored SSID/password
+are kept</li>
+<li><code>mqtt_enabled</code> (bool)</li>
+</ul>
+<p>Presence-related keys (defaults in parentheses):</p>
+<ul>
+<li><code>presence_on_ms</code> (400)</li>
+<li><code>presence_off_ms</code> (20000)</li>
+<li><code>presence_max_cm</code> (<code>0</code> = sensor max /
+unlimited until Learn Point sets it from the furthest outline
+vertex)</li>
+<li><code>presence_min_energy</code> (15)</li>
+<li><code>motion_on_ms</code> (200)</li>
+<li><code>motion_off_ms</code> (1500)</li>
+</ul>
+<p>MQTT publish step keys (defaults in parentheses; <code>0</code>
+publishes on any move):</p>
+<ul>
+<li><code>mqtt_lux_step</code> (5 lx)</li>
+<li><code>mqtt_light_step</code> (5)</li>
+<li><code>mqtt_motion</code> (<code>false</code>, omit
+<code>motion</code> from MQTT and its discovery entity until
+enabled)</li>
+<li><code>mqtt_distance</code> (<code>false</code>, omit
+<code>distance_cm</code> and <code>distance_in</code> from MQTT until
+enabled)</li>
+<li><code>mqtt_distance_step_cm</code> (10 cm, used only when
+<code>mqtt_distance</code> is <code>true</code>)</li>
+<li><code>mqtt_temp_step</code> (1, in the preferred unit, degrees F
+when <code>units</code> is <code>imperial</code> and degrees C when
+<code>metric</code>)</li>
+<li><code>mqtt_humidity_step</code> (1%)</li>
+<li><code>temp_offset_c</code> (-5.28, degrees C added to the raw
+temperature; negative lowers the reading, factory default covers typical
+enclosure heat from the 2D radar, about -9.5 F)</li>
+<li><code>humidity_offset_pct</code> (-10.5, percent points added to
+dew-point-corrected humidity; negative lowers the reading, factory
+default covers enclosure moisture bias)</li>
+<li><code>ld2450_zones</code> (up to 8 exclusion zones, each
+<code>{"p": [[x, y], ...]}</code> with 3 to 12 polygon points in cm from
+the sensor, placed by clicking points on the 2D map including inside a
+closed room outline; click a segment to insert a point, double-click a
+vertex to remove it; a 2D target inside one never counts as presence;
+the older <code>{x1, y1, x2, y2}</code> rectangle form is still
+read)</li>
+<li><code>ld2450_boundary</code>
+(<code>{"p": [[x, y], ...], "closed": 0|1}</code> with 1 to 16 points in
+cm, the room outline from Learn Point, adjustable on the 2D map; click a
+segment to insert a point, double-click a vertex to remove it (the
+sensor at <code>[0, 0]</code> stays); the first vertex is the sensor at
+<code>[0, 0]</code>; <code>closed</code> is 1 when there are at least 3
+points, connected in outline order, each new Learn Point splits the
+outline edge in that person’s direction from the sensor, so only the
+wall they are on is pulled; a 2D target outside a closed outline never
+counts as presence; <code>presence_max_cm</code> does not clip 2D
+targets; capturing a point or dragging the outline also updates
+<code>presence_max_cm</code> to the furthest point for 1D gates, and
+until then <code>presence_max_cm</code> stays 0, sensor max)</li>
+<li><code>mount_height_cm</code> (0 = unset, sensor mounting height in
+cm; ceiling mount only, the max distance check for 2D targets uses floor
+distance converted from the slant range)</li>
+<li><code>mount_type</code> (0 wall, 1 ceiling; ceiling uses
+<code>mount_height_cm</code> and places the sensor at the center of a
+square map; wall uses a rectangle map with a symmetrical range circle
+and the sensor on an edge)</li>
+<li><code>map_rot</code> (0 to 3, 90° counterclockwise steps of the 2D
+map; wall mount stays a centered rectangle as it rotates, 2:1 then 1:2;
+ceiling stays square with the sensor in the center)</li>
+<li><code>temp_slope</code> (0, multiplied by the gap between the board
+temperature and the raw temperature, then subtracted)</li>
+</ul>
+<p>Also accepts identity (<code>device_name</code>,
+<code>room_name</code>, <code>units</code>), Wi-Fi, and MQTT fields as
+exposed by <code>GET /api/config</code>.</p>
+<h3 id="get-apimqttsetup"><code>GET /api/mqtt/setup</code></h3>
+<p>Query parameters:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Param</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>enable</code></td>
+<td><code>1</code> / <code>true</code> / <code>on</code> to enable MQTT;
+other values disable</td>
+</tr>
+<tr class="even">
+<td><code>server</code></td>
+<td>Broker as <code>host</code> or <code>host:port</code></td>
+</tr>
+<tr class="odd">
+<td><code>user</code></td>
+<td>Optional username</td>
+</tr>
+<tr class="even">
+<td><code>pass</code></td>
+<td>Optional password</td>
+</tr>
+</tbody>
+</table>
+<p>Example:
+<code>/api/mqtt/setup?enable=1&amp;server=192.168.1.10:1883&amp;user=&amp;pass=</code></p>
+<h3 id="get-apiinfo"><code>GET /api/info</code></h3>
+<p>Includes <code>room_context</code>: a JSON array of supported
+room-context types. Current firmware reports
+<code>["fan","sleep","vacation"]</code>.</p>
+<h3 id="post-apiroom_context"><code>POST /api/room_context</code></h3>
+<p>JSON body may include any of these keys:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>fan_on</code></td>
+<td><code>0</code> or <code>1</code>. When <code>1</code>, forces
+learned fan thresholds (<code>fan_active</code>). When <code>0</code>,
+forces fan-off thresholds. Until this key is posted, fan-on is inferred
+from the 2D/1D fan signature if an Empty + Fan profile exists</td>
+</tr>
+<tr class="even">
+<td><code>sleep_mode</code></td>
+<td><code>0</code> or <code>1</code>. While <code>1</code> and occupancy
+is confirmed, the device samples quiet occupied stationary energy. The
+sample commits when sleep clears or occupancy drops, and may move each
+Occupied still gate by at most ±5 from the Occupied-learn snapshot (not
+stacked per commit). It does not create Occupied, does not change
+<code>hold_ms</code>, and skips gates that were not already
+occupied-learned. A timed learn in progress is not sampled</td>
+</tr>
+<tr class="odd">
+<td><code>vacation_mode</code></td>
+<td><code>0</code> or <code>1</code>. While <code>1</code> and occupancy
+is clear, the device samples empty-room moving and stationary energy at
+1 Hz. The sample commits when vacation clears or occupancy appears,
+after at least 10 minutes of samples, and may move each Empty still/move
+gate by at most ±5 from the Empty-learn snapshot (not stacked per
+commit). It does not create Empty, does not change Empty + Fan or
+<code>hold_ms</code>, skips sampling while a fan is on or a timed learn
+is in progress, and will not raise Empty still into the Occupied
+floor</td>
+</tr>
+</tbody>
+</table>
+<p>Returns <code>{ok, fan_on, sleep_mode, vacation_mode}</code>.
+<code>400</code> when the body is not JSON.</p>
+<h3 id="presence-learn-status">Presence learn status</h3>
+<p><code>GET /api/presence/learn/status</code> returns JSON
+including:</p>
+<ul>
+<li><code>mode</code> — <code>idle</code>, <code>empty</code>,
+<code>empty_fan</code>, or <code>occupied</code></li>
+<li><code>phase</code> — <code>idle</code>, <code>settle</code> (15 s
+leave-room delay), or <code>sample</code></li>
+<li><code>seconds_left</code> — countdown for the current phase</li>
+<li><code>elapsed_s</code>, <code>samples</code> — elapsed seconds and
+10 Hz engineering ticks captured so far</li>
+<li><code>failed</code> — <code>1</code> if the last timed learn
+finished with too few usable samples and changed nothing</li>
+<li><code>learned</code> — <code>{empty, empty_fan, occupied}</code>
+(<code>0</code> or <code>1</code>) indicating which independent profiles
+are stored in NVS</li>
+<li><code>overlap_gates</code> — array of gate indices
+(<code>0</code>–<code>8</code>) where the learned Empty + Fan stationary
+ceiling overlaps the learned Occupied stationary floor</li>
+<li><code>hold_ms</code> — active 2D-dropout hold window in ms
+(<code>60000</code> default, extended up to <code>300000</code> by Room
+Occupied learn)</li>
+<li><code>presence_max_cm</code>, <code>presence_min_energy</code></li>
+<li><code>last_learned_max_cm</code>,
+<code>last_learned_min_energy</code></li>
+<li><code>ok</code></li>
+</ul>
+<p><code>POST /api/presence/learn/point</code> captures the live 2D
+person as one vertex of <code>ld2450_boundary</code> at the same
+coordinates shown on the map. The first vertex is the sensor at
+<code>[0, 0]</code> (placed on the first Learn Point if the outline is
+empty). Run Room Empty first so empty-room 2D clutter is hidden and
+ignored. Stand still in view, then POST once per corner. Until the
+outline closes, points are stored in press order. After 3 points the
+outline is saved closed and later presses insert a vertex on the outline
+edge in that person’s direction from the sensor, so only the wall they
+are on is pulled, up to 16. Until a person point exists,
+<code>presence_max_cm</code> stays 0 (sensor max). A 2D target outside a
+closed outline never counts as presence. <code>presence_max_cm</code> is
+set from the furthest 2D point for 1D gates; 2D is not clipped by
+<code>presence_max_cm</code>. Returns
+<code>{ok, n, closed, x_cm, y_cm}</code> on success. If no 2D person is
+seen, <code>ok</code> is false and <code>error</code> is
+<code>no_target</code>. Other <code>error</code> values:
+<code>busy</code> (a timed learn is running), <code>full</code> (16
+points already), <code>too_close</code> (within 20 cm of an existing
+point). The outline can still be dragged on the map; click a teal
+segment to insert a pull point. <code>GET /api/radar</code> includes
+<code>ld2450_boundary</code> and <code>ld2450_zones</code> so live map
+clients stay in sync.</p>
+<p><code>POST /api/presence/learn/reset</code> restores the default gate
+sensitivity profile and open max range, clears all three learned
+profiles and saved 2D clutter, and clears <code>ld2450_zones</code> and
+<code>ld2450_boundary</code>.</p>
+<p>The three 15-minute timed learns build per-gate 101-bin histograms at
+10 Hz (can be ended early after at least 5 s of sampling via
+<code>POST /api/presence/learn/finish</code>;
+<code>POST /api/presence/learn/cancel</code> discards without saving).
+None of them clear <code>ld2450_boundary</code>,
+<code>ld2450_zones</code>, or the other two profiles:</p>
+<ul>
+<li><code>POST /api/presence/learn/empty/start</code> — waits 15 s while
+the room is left (freezing <code>occupancy</code>), then samples up to
+15 minutes of empty-room per-gate moving/stationary histograms
+(<code>p95</code>) and persistent empty-room 2D clutter (saved to NVS,
+omitted from <code>ld2450_targets</code>, ignored by Learn Point,
+treated as excluded for 2D veto). Pulls in outer gates whose empty
+moving <code>p95</code> stays above 50 without widening a tighter
+existing limit.</li>
+<li><code>POST /api/presence/learn/fan/start</code> — waits 15 s
+(freezing <code>occupancy</code>), then samples up to 15 minutes with
+the room empty and ceiling fan running (<code>p95</code> per gate plus
+persistent 2D fan points saved to NVS). At runtime, when the fan’s 2D or
+moving-gate signature is seen (<code>fan_active: 1</code>, held 15 s),
+active per-gate thresholds switch to the fan profile on affected gates
+and fall back to the tighter empty/occupied thresholds when the fan is
+off.</li>
+<li><code>POST /api/presence/learn/occupied/start</code> — starts
+immediately without freezing <code>occupancy</code>, sampling up to 15
+minutes while people are in the room (sleeping or sitting still). For
+the cleanest sleep baseline, fan off is best if the room has a ceiling
+fan. Records each active gate’s <code>p15</code> stationary floor so
+thresholds land cleanly in the gap between empty noise and quiet
+occupancy, and extends the 2D-dropout hold window (<code>hold_ms</code>,
+up to 300 s) based on observed 2D blind streaks. When LD2410 engineering
+data is valid, 1D detection evaluates each in-range gate
+<code>0..max_gate</code> directly against its active per-gate threshold
+rather than clipping mid-gate on the summary distance.</li>
+</ul>
+<h3 id="lux-learning">Lux learning</h3>
+<p><code>POST /api/lux/reset</code> clears learned lux min/max.</p>
+<p>Ongoing learning uses an EMA of lux:</p>
+<ul>
+<li><strong>Min</strong> expands downward after a 30 s hold at any
+time</li>
+<li><strong>Max</strong> expands upward after a 30 s hold only while EMA
+is in the upper half of the learned span</li>
+<li><strong>Max decay</strong> applies a small EMA pull toward live lux
+only after EMA stays below max by 12% of span for 30 minutes during
+those bright periods; dim/night clears the decay stamp</li>
+</ul>
+<h2 id="mqtt">MQTT</h2>
+<p>Connects only when <code>mqtt_enabled</code> is true and a broker
+host is set (web UI or <code>/api/mqtt/setup</code>).</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SpiniTech/ae-ms/{id}/state</code></td>
+<td>JSON state (same fields as <code>/api/state</code> except
+<code>radar_*</code>), published on change
+(<code>lux</code>/<code>light</code>/<code>temperature</code>/<code>humidity</code>
+only on the configured step move, <code>distance</code> only when
+<code>mqtt_distance</code> is true and then only on its step move,
+<code>motion</code> only when <code>mqtt_motion</code> is true) at most
+every 500 ms and at least every 30 s</td>
+</tr>
+<tr class="even">
+<td><code>SpiniTech/ae-ms/{id}/availability</code></td>
+<td><code>online</code> / <code>offline</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>{id}</code> is the device <code>unique_id</code>.</p>
+<p>When MQTT discovery is enabled in config
+(<code>mqtt_ha_discovery</code>), the device may also publish discovery
+documents under a standard discovery topic prefix for compatible
+consumers.</p>
+<h2 id="state-json">State JSON</h2>
+<p>Published on <code>/api/state</code> and the MQTT state topic.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Type / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>occupancy</code></td>
+<td><code>0</code> or <code>1</code> (filtered confirm-on /
+hold-off)</td>
+</tr>
+<tr class="even">
+<td><code>presence</code></td>
+<td><code>0</code> or <code>1</code> (same filter as occupancy)</td>
+</tr>
+<tr class="odd">
+<td><code>motion</code></td>
+<td><code>0</code> or <code>1</code> (shorter confirm/clear)</td>
+</tr>
+<tr class="even">
+<td><code>temperature</code></td>
+<td>Preferred temperature in device <code>units</code></td>
+</tr>
+<tr class="odd">
+<td><code>units</code></td>
+<td><code>imperial</code> or <code>metric</code></td>
+</tr>
+<tr class="even">
+<td><code>temperature_c</code></td>
+<td>°C</td>
+</tr>
+<tr class="odd">
+<td><code>temperature_f</code></td>
+<td>°F</td>
+</tr>
+<tr class="even">
+<td><code>temperature_raw_c</code></td>
+<td>Uncorrected sensor temperature °C (HTTP only)</td>
+</tr>
+<tr class="odd">
+<td><code>chip_temp_c</code></td>
+<td>Board (ESP32-S3) temperature °C (HTTP only)</td>
+</tr>
+<tr class="even">
+<td><code>humidity</code></td>
+<td>Relative humidity %</td>
+</tr>
+<tr class="odd">
+<td><code>humidity_avg</code></td>
+<td>EMA baseline humidity %</td>
+</tr>
+<tr class="even">
+<td><code>humidity_event</code></td>
+<td><code>0</code> or <code>1</code> on-device humidity-sense event</td>
+</tr>
+<tr class="odd">
+<td><code>distance_cm</code></td>
+<td>cm</td>
+</tr>
+<tr class="even">
+<td><code>distance_in</code></td>
+<td>inches</td>
+</tr>
+<tr class="odd">
+<td><code>lux</code></td>
+<td>Raw illuminance (lx; whole lx on MQTT, 0.1 lx on HTTP)</td>
+</tr>
+<tr class="even">
+<td><code>light</code></td>
+<td><code>0</code>–<code>100</code> scaled to learned lux min/max</td>
+</tr>
+<tr class="odd">
+<td><code>lux_min</code></td>
+<td>Learned lux envelope min</td>
+</tr>
+<tr class="even">
+<td><code>lux_max</code></td>
+<td>Learned lux envelope max</td>
+</tr>
+<tr class="odd">
+<td><code>radar_raw</code></td>
+<td><code>0</code> or <code>1</code> pre-filter radar hit (HTTP
+only)</td>
+</tr>
+<tr class="even">
+<td><code>radar_energy</code></td>
+<td><code>0</code>–<code>100</code> pre-filter energy (HTTP only)</td>
+</tr>
+<tr class="odd">
+<td><code>radar_distance_cm</code></td>
+<td>Pre-filter distance cm (HTTP only)</td>
+</tr>
+<tr class="even">
+<td><code>presence_max_cm</code></td>
+<td>Soft max distance used by the filter (HTTP only)</td>
+</tr>
+<tr class="odd">
+<td><code>presence_min_energy</code></td>
+<td>Soft min energy used by the filter (HTTP only)</td>
+</tr>
+<tr class="even">
+<td><code>fan_on</code></td>
+<td><code>0</code> or <code>1</code>, last applied room-context fan hint
+(<code>0</code> until a context POST arrives)</td>
+</tr>
+<tr class="odd">
+<td><code>sleep_mode</code></td>
+<td><code>0</code> or <code>1</code>, last applied room-context sleep
+hint</td>
+</tr>
+<tr class="even">
+<td><code>vacation_mode</code></td>
+<td><code>0</code> or <code>1</code>, last applied room-context vacation
+hint</td>
+</tr>
+</tbody>
+</table>
+<p>Preferred display follows <code>units</code> (imperial: °F and
+inches; metric: °C and cm). HTTP state always includes both temperature
+and distance scales plus preferred <code>temperature</code>. MQTT omits
+<code>distance_cm</code> and <code>distance_in</code> unless
+<code>mqtt_distance</code> is true.</p>
+<p>Temperature is corrected as
+<code>raw + temp_offset_c - temp_slope * (chip_temp_c - raw)</code>.
+<code>temp_offset_c</code> defaults to -5.28 (about -9.5 F, so enclosure
+heat from the 2D radar lowers the reading); <code>temp_slope</code>
+defaults to 0. Humidity is corrected to match by keeping the dew point
+of the raw readings and recomputing relative humidity at the corrected
+temperature, then adding <code>humidity_offset_pct</code> (defaults to
+-10.5, percent points; negative lowers the reading, covers enclosure
+moisture bias).</p>
+<p><code>humidity_event</code> uses on-device rate-of-change and EMA
+baseline logic (gap hold, dwell, drop-from-peak clear).
+<code>humidity_avg</code> is the live EMA baseline.</p>
+<p>Presence filtering: software <code>presence_max_cm</code> /
+<code>presence_min_energy</code> plus on/off delays sit on top of 1D
+radar gate configuration learned from Learn Empty. Learn Point sets the
+2D room outline and updates <code>presence_max_cm</code> from the
+furthest captured point. <code>presence_max_cm</code> does not clip 2D
+targets. With a closed outline, occupancy turns on from a 2D target
+inside the outline (or 5 s of 1D-only hits), the 1D radar holds it while
+a still person drops out of the 2D list, and a 1D hit within 75 cm of an
+excluded or clutter 2D target does not hold it. Without a closed
+outline, either radar can trigger.</p>
+<h2 id="advanced-settings-in-the-web-ui">Advanced settings in the web
+UI</h2>
+<p>The presence tuning and MQTT publish step keys are also editable in
+the web UI. They are hidden by default, along with the raw presence data
+card on the Status page. Pressing and holding the
+<strong>Status</strong> or <strong>Settings</strong> tab for 5 seconds
+reveals them.</p>
+<p>Once shown:</p>
+<ul>
+<li><strong>Presence</strong> (Settings page) holds the presence and
+motion timing, max distance, and min energy, plus the distance publish
+step</li>
+<li><strong>Lux</strong> (Settings page) holds the lux and light publish
+steps</li>
+<li><strong>Climate</strong> (Settings page) holds the temperature and
+humidity publish steps</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>UI label</th>
+<th>Config key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>On Delay (ms)</td>
+<td><code>presence_on_ms</code></td>
+<td>Time radar hits must persist before <code>presence</code> and
+<code>occupancy</code> turn on, hits separated by less than 1 s count as
+one run</td>
+</tr>
+<tr class="even">
+<td>Off Delay (ms)</td>
+<td><code>presence_off_ms</code></td>
+<td>Time the room must stay quiet before <code>presence</code> and
+<code>occupancy</code> turn off</td>
+</tr>
+<tr class="odd">
+<td>Max Distance</td>
+<td><code>presence_max_cm</code></td>
+<td>Sensor max (<code>0</code>) until Learn Point / outline vertices
+exist, then the furthest vertex. Shown on the Presence card. Also in the
+hold-to-reveal Presence fields. Setting it cuts off the radar gates
+beyond the value and restores default sensitivity to gates that come
+back. Shown in feet when <code>units</code> is <code>imperial</code>, cm
+when <code>metric</code>, stored in cm. <code>0</code> is sensor max /
+unlimited</td>
+</tr>
+<tr class="even">
+<td>Min Energy</td>
+<td><code>presence_min_energy</code></td>
+<td>Detections weaker than this (0–100) are ignored</td>
+</tr>
+<tr class="odd">
+<td>Motion On (ms)</td>
+<td><code>motion_on_ms</code></td>
+<td>Time radar hits must persist before <code>motion</code> turns
+on</td>
+</tr>
+<tr class="even">
+<td>Motion Off (ms)</td>
+<td><code>motion_off_ms</code></td>
+<td>Time without hits before <code>motion</code> turns off</td>
+</tr>
+<tr class="odd">
+<td>Report Motion to MQTT</td>
+<td><code>mqtt_motion</code></td>
+<td>Disabled (default) omits <code>motion</code> from the MQTT state and
+the discovery entity. Enabled publishes it. HTTP state still includes
+<code>motion</code></td>
+</tr>
+<tr class="even">
+<td>Report Distance to MQTT When It Changes By</td>
+<td><code>mqtt_distance</code>, <code>mqtt_distance_step_cm</code></td>
+<td>Off (default) omits <code>distance_cm</code> and
+<code>distance_in</code> from MQTT. A step publishes distance after it
+moves by that amount. HTTP state still includes distance</td>
+</tr>
+<tr class="odd">
+<td>Report Lux to MQTT When It Changes By</td>
+<td><code>mqtt_lux_step</code></td>
+<td>Minimum lux change (lx) before a new <code>lux</code> is published
+to MQTT</td>
+</tr>
+<tr class="even">
+<td>Report Light to MQTT When It Changes By</td>
+<td><code>mqtt_light_step</code></td>
+<td>Minimum change in <code>light</code> (0–100) before a new value is
+published to MQTT</td>
+</tr>
+<tr class="odd">
+<td>Report Temperature to MQTT When It Changes By</td>
+<td><code>mqtt_temp_step</code></td>
+<td>Minimum temperature change before new <code>temperature</code> /
+<code>temperature_c</code> / <code>temperature_f</code> values are
+published to MQTT. In the preferred unit, shown in F when
+<code>units</code> is <code>imperial</code> and C when
+<code>metric</code></td>
+</tr>
+<tr class="even">
+<td>Temperature Offset</td>
+<td><code>temp_offset_c</code></td>
+<td>Fixed correction added to the raw temperature (default -5.28 C,
+about -9.5 F). Negative lowers the reported temperature. Shown in F when
+<code>units</code> is <code>imperial</code> and C when
+<code>metric</code>, stored in C</td>
+</tr>
+<tr class="odd">
+<td>Humidity Offset</td>
+<td><code>humidity_offset_pct</code></td>
+<td>Fixed correction added to the dew-point-corrected humidity (default
+-10.5, percent points). Negative lowers the reported humidity</td>
+</tr>
+<tr class="even">
+<td>Report Humidity to MQTT When It Changes By</td>
+<td><code>mqtt_humidity_step</code></td>
+<td>Minimum change in <code>humidity</code> (%) before new
+<code>humidity</code> / <code>humidity_avg</code> values are published
+to MQTT</td>
+</tr>
+</tbody>
+</table>
+<p>The five publish steps affect MQTT only. <code>GET /api/state</code>
+always returns live values at 0.1 resolution. A step of <code>0</code>
+(“Any amount”) publishes every change. Distance reporting is Off by
+default, which omits distance from MQTT. When enabled, distance steps
+are listed in inches when <code>units</code> is <code>imperial</code>
+(1, 2, 4, 8, 20 in, stored as 3, 5, 10, 20, 50 cm) and in cm when
+<code>metric</code> (1, 5, 10, 20, 50). Lux steps are 1, 2, 5, 10, 20
+lx, light steps are 1, 2, 5, 10, 20, temperature steps are 0.5, 1, 2 in
+the preferred unit, and humidity steps are 1, 2, 3, 5%.</p>
+<p>Every setting in the web UI saves automatically a moment after it is
+changed, and a short status message appears under the field. The one
+exception is Wi-Fi, which applies when <strong>Save &amp;
+Connect</strong> is pressed because it reconnects the device. Presence
+values that are not valid (for example a delay of 0) are not saved.</p>
+</body>
+</html>
