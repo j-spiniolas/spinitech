@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SpiniTech | Automation Innovation</title>
   <meta name="description" content="SpiniTech delivers intelligent home and commercial automation. Introducing the AE MultiSensor — motion, temperature, humidity, light, and presence in one device.">
-  <meta name="theme-color" content="#f4f2ee">
-  <link rel="icon" type="image/png" href="images/favicon.png">
+  <meta name="theme-color" content="#121212">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="shortcut icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root { --background: #f4f2ee; --foreground: #1a1a1a; --muted: #6b6b6b; --border: #e5e2dc; --card: #ffffff; --primary: #1a1a1a; --primary-foreground: #f4f2ee; }
+    :root { --background: #121212; --foreground: #e8e6e3; --muted: #a0a0a0; --border: #333333; --card: #1e1e1e; --primary: #e8e6e3; --primary-foreground: #121212; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Outfit', system-ui, sans-serif; background: var(--background); color: var(--foreground); line-height: 1.6; min-height: 100dvh; }
     a { color: inherit; text-decoration: none; }
@@ -39,9 +41,7 @@
     .desc { font-size: 0.875rem; color: var(--muted); margin-top: 0.25rem; }
     .download-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
     .btn { display: inline-block; padding: 0.65rem 1.25rem; font-size: 0.875rem; font-weight: 500; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--card); color: var(--foreground); transition: all 0.15s; }
-    .btn:hover { background: var(--foreground); color: var(--primary-foreground); border-color: var(--foreground); }
-    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
-    .btn-primary:hover { background: #333; }
+    .btn:hover { background: #2a2a2a; border-color: #555; }
     .features { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
     .features h2 { font-size: 1.5rem; font-weight: 500; margin-bottom: 1.5rem; text-align: center; }
     .feature-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
@@ -52,13 +52,13 @@
     .feature p { font-size: 0.875rem; color: var(--muted); }
     .feature ul { margin-top: 0.5rem; padding-left: 1.25rem; font-size: 0.875rem; color: var(--muted); }
     .feature li { margin-bottom: 0.25rem; }
-    footer { background: var(--foreground); color: var(--primary-foreground); padding: 4rem 1.5rem; }
+    footer { background: #0a0a0a; color: var(--foreground); padding: 4rem 1.5rem; }
     .footer-inner { max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
     @media (min-width: 640px) { .footer-inner { flex-direction: row; justify-content: space-between; align-items: flex-end; } }
-    .footer .logo-text { color: var(--primary-foreground); }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.875rem; color: rgba(244,242,238,0.7); }
-    .footer-links a:hover { color: var(--primary-foreground); }
-    .footer-copy { font-size: 0.875rem; color: rgba(244,242,238,0.7); }
+    .footer .logo-text { color: var(--foreground); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; font-size: 0.875rem; color: rgba(232,230,227,0.7); }
+    .footer-links a:hover { color: var(--foreground); }
+    .footer-copy { font-size: 0.875rem; color: rgba(232,230,227,0.7); }
     .skip { position: absolute; left: -9999px; }
     .skip:focus { left: 1rem; top: 1rem; z-index: 100; background: var(--primary); color: var(--primary-foreground); padding: 0.5rem 1rem; border-radius: 0.375rem; }
   </style>
@@ -104,7 +104,7 @@
       <div class="download-buttons">
         <a href="docs/AE-MultiSensor-API.html" download class="btn">Download API Documentation</a>
         <a href="docs/AE_MultiSensor.postman_collection.json" download class="btn">Download Postman Collection</a>
-        <a href="docs/ae-multisensor-0.1.196.bin" download class="btn btn-primary">Get Latest Firmware (0.1.196)</a>
+        <a href="docs/ae-multisensor-0.1.196.bin" download class="btn">Get Latest Firmware (0.1.196)</a>
       </div>
     </section>
     <section id="features" class="features">
@@ -120,7 +120,7 @@
         </div>
         <div class="feature">
           <h3>Lux & Light</h3>
-          <p>Lux light level value in a range between min and max learned values (0–100) for adaptive lighting and daylight harvesting.</p>
+          <p>Lux light level translated to a value in a range between min and max learned values (0–100) for adaptive lighting and daylight harvesting. Providing the range value creates an easier to implement light reference thats not as location dependent.</p>
         </div>
         <div class="feature">
           <h3>Temperature</h3>
@@ -137,7 +137,7 @@
         </div>
         <div class="feature">
           <h3>Integration Ready</h3>
-          <p>Designed to integrate cleanly with modern control systems and custom automation.</p>
+          <p>Designed to integrate cleanly with modern control systems and custom automation. API documentation and Postman collection provided to make integration as easy as possible.</p>
         </div>
       </div>
     </section>
@@ -150,7 +150,7 @@
     <div class="footer-inner">
       <div>
         <a href="/" class="logo" aria-label="SpiniTech home">
-          <img src="images/logo.png" alt="" class="logo-icon" style="filter: brightness(0) invert(1);">
+          <img src="images/logo.png" alt="" class="logo-icon">
           <span class="logo-text">SpiniTech</span>
         </a>
         <nav class="footer-links" aria-label="Footer" style="margin-top: 1rem;">
