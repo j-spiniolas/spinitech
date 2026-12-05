@@ -6,7 +6,7 @@
   <title>SpiniTech | Automation Innovation</title>
   <meta name="description" content="SpiniTech delivers intelligent home and commercial automation. Introducing the AE MultiSensor — motion, temperature, humidity, light, and presence in one device.">
   <meta name="theme-color" content="#f4f2ee">
-  <link rel="icon" type="image/png" href="images/icon.png">
+  <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -37,8 +37,11 @@
     .product-meta h3 { font-size: 1.125rem; font-weight: 500; }
     .price { font-size: 0.875rem; color: var(--muted); }
     .desc { font-size: 0.875rem; color: var(--muted); margin-top: 0.25rem; }
-    .api-link { display: inline-block; margin-top: 1rem; font-size: 0.875rem; font-weight: 500; color: var(--foreground); border-bottom: 1px solid var(--border); padding-bottom: 0.1rem; }
-    .api-link:hover { border-bottom-color: var(--foreground); }
+    .download-buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 1.5rem; }
+    .btn { display: inline-block; padding: 0.65rem 1.25rem; font-size: 0.875rem; font-weight: 500; border-radius: 0.5rem; border: 1px solid var(--border); background: var(--card); color: var(--foreground); transition: all 0.15s; }
+    .btn:hover { background: var(--foreground); color: var(--primary-foreground); border-color: var(--foreground); }
+    .btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+    .btn-primary:hover { background: #333; }
     .features { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
     .features h2 { font-size: 1.5rem; font-weight: 500; margin-bottom: 1.5rem; text-align: center; }
     .feature-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
@@ -47,6 +50,8 @@
     .feature { background: var(--card); padding: 1.5rem; border-radius: 0.75rem; border: 1px solid var(--border); }
     .feature h3 { font-size: 1rem; font-weight: 500; margin-bottom: 0.5rem; }
     .feature p { font-size: 0.875rem; color: var(--muted); }
+    .feature ul { margin-top: 0.5rem; padding-left: 1.25rem; font-size: 0.875rem; color: var(--muted); }
+    .feature li { margin-bottom: 0.25rem; }
     footer { background: var(--foreground); color: var(--primary-foreground); padding: 4rem 1.5rem; }
     .footer-inner { max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
     @media (min-width: 640px) { .footer-inner { flex-direction: row; justify-content: space-between; align-items: flex-end; } }
@@ -63,7 +68,7 @@
   <header>
     <div class="header-inner">
       <a href="/" class="logo" aria-label="SpiniTech home">
-        <img src="images/icon.png" alt="" class="logo-icon">
+        <img src="images/logo.png" alt="" class="logo-icon">
         <span class="logo-text">SpiniTech</span>
       </a>
       <nav aria-label="Primary">
@@ -76,7 +81,7 @@
   <main id="main">
     <section class="hero">
       <div class="logo">
-        <img src="images/icon.png" alt="" class="logo-icon">
+        <img src="images/logo.png" alt="" class="logo-icon">
         <span class="logo-text">SpiniTech</span>
       </div>
       <p>intelligent automation without the complexity</p>
@@ -96,19 +101,44 @@
         </div>
         <p class="desc">Motion, temperature, humidity, light, and presence.</p>
       </a>
-      <p style="text-align: center; margin-top: 1.5rem;">
-        <a href="docs/AE-MultiSensor-API.pdf" download class="api-link">Download API Documentation</a>
-      </p>
+      <div class="download-buttons">
+        <a href="docs/AE-MultiSensor-API.pdf" download class="btn">Download API Documentation</a>
+        <a href="docs/AE-MultiSensor.postman_collection.json" download class="btn">Download Postman Collection</a>
+        <a href="docs/latest-firmware.txt" download class="btn btn-primary">Get Latest Firmware</a>
+      </div>
     </section>
     <section id="features" class="features">
       <h2>One sensor. Full awareness.</h2>
       <div class="feature-grid">
-        <div class="feature"><h3>Motion & Presence</h3><p>Reliable detection for lighting, climate, and occupancy-based automation in homes and commercial spaces.</p></div>
-        <div class="feature"><h3>Temperature</h3><p>Accurate readings to drive HVAC, shading, and adaptive comfort systems.</p></div>
-        <div class="feature"><h3>Humidity</h3><p>Monitor and respond to moisture levels for better air quality and building health.</p></div>
-        <div class="feature"><h3>Light</h3><p>Lux sensing for circadian lighting, daylight harvesting, and energy-efficient scenes.</p></div>
-        <div class="feature"><h3>Home & Commercial</h3><p>Built for residential projects and larger commercial automation deployments.</p></div>
-        <div class="feature"><h3>Integration Ready</h3><p>Designed to integrate cleanly with modern control systems and custom automation.</p></div>
+        <div class="feature">
+          <h3>Motion & Presence</h3>
+          <p>Utilizes two different types of presence sensors to optimize presence detection and accuracy.</p>
+        </div>
+        <div class="feature">
+          <h3>Humidity Events</h3>
+          <p>Humidity Event triggers for humidity spikes that can be used to automate bathroom fans during baths or showers.</p>
+        </div>
+        <div class="feature">
+          <h3>Lux & Light</h3>
+          <p>Lux light level value in a range between min and max learned values (0–100) for adaptive lighting and daylight harvesting.</p>
+        </div>
+        <div class="feature">
+          <h3>Temperature</h3>
+          <p>Accurate readings to drive HVAC, shading, and adaptive comfort systems.</p>
+        </div>
+        <div class="feature">
+          <h3>Room Context Learning</h3>
+          <p>Room context leverage for continued learning and improved performance when paired with a compatible automation system such as URC Total Control with Automation Engine:</p>
+          <ul>
+            <li>Adjusted detection while ceiling fans are on</li>
+            <li>Continued low activity presence learning while in sleep mode</li>
+            <li>Continued empty room learning when home is in vacation mode</li>
+          </ul>
+        </div>
+        <div class="feature">
+          <h3>Integration Ready</h3>
+          <p>Designed to integrate cleanly with modern control systems and custom automation.</p>
+        </div>
       </div>
     </section>
     <section id="about" style="max-width: 48rem; margin: 0 auto; padding: 0 1.5rem 4rem; text-align: center;">
@@ -120,12 +150,14 @@
     <div class="footer-inner">
       <div>
         <a href="/" class="logo" aria-label="SpiniTech home">
-          <img src="images/icon.png" alt="" class="logo-icon" style="filter: brightness(0) invert(1);">
+          <img src="images/logo.png" alt="" class="logo-icon" style="filter: brightness(0) invert(1);">
           <span class="logo-text">SpiniTech</span>
         </a>
         <nav class="footer-links" aria-label="Footer" style="margin-top: 1rem;">
           <a href="#product">AE MultiSensor</a>
           <a href="docs/AE-MultiSensor-API.pdf" download>API Docs</a>
+          <a href="docs/AE-MultiSensor.postman_collection.json" download>Postman</a>
+          <a href="docs/latest-firmware.txt" download>Firmware</a>
           <a href="mailto:hello@spinitech.com">Contact</a>
         </nav>
         <p class="footer-copy" style="margin-top: 1rem;">Knoxville, Tennessee</p>
