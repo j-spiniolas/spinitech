@@ -52,6 +52,13 @@
     .feature p { font-size: 0.875rem; color: var(--muted); }
     .feature ul { margin-top: 0.5rem; padding-left: 1.25rem; font-size: 0.875rem; color: var(--muted); }
     .feature li { margin-bottom: 0.25rem; }
+    .screenshots { max-width: 72rem; margin: 0 auto; padding: 0 1.5rem 4rem; }
+    .screenshots h2 { font-size: 1.5rem; font-weight: 500; margin-bottom: 1.5rem; text-align: center; }
+    .screenshot-grid { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+    @media (min-width: 768px) { .screenshot-grid { grid-template-columns: repeat(2, 1fr); } }
+    .screenshot-card { background: var(--card); border-radius: 0.75rem; border: 1px solid var(--border); overflow: hidden; }
+    .screenshot-card img { width: 100%; height: auto; display: block; }
+    .screenshot-card figcaption { padding: 0.75rem 1rem; font-size: 0.875rem; color: var(--muted); text-align: center; }
     footer { background: #0a0a0a; color: var(--foreground); padding: 4rem 1.5rem; }
     .footer-inner { max-width: 72rem; margin: 0 auto; display: flex; flex-direction: column; gap: 2rem; }
     @media (min-width: 640px) { .footer-inner { flex-direction: row; justify-content: space-between; align-items: flex-end; } }
@@ -139,6 +146,19 @@
           <h3>Integration Ready</h3>
           <p>Designed to integrate cleanly with modern control systems and custom automation. API documentation and Postman collection provided to make integration as easy as possible.</p>
         </div>
+      </div>
+    </section>
+    <section class="screenshots">
+      <h2>Sensor interface</h2>
+      <div class="screenshot-grid">
+        <figure class="screenshot-card">
+          <img src="images/status.png" alt="AE MultiSensor status dashboard">
+          <figcaption>Live status dashboard</figcaption>
+        </figure>
+        <figure class="screenshot-card">
+          <img src="images/presence.png" alt="Presence calibration and room mapping">
+          <figcaption>Presence learning and room outline</figcaption>
+        </figure>
       </div>
     </section>
     <section id="about" style="max-width: 48rem; margin: 0 auto; padding: 0 1.5rem 4rem; text-align: center;">
